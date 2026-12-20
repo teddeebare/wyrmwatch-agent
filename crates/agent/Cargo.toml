@@ -1,0 +1,15 @@
+[package]
+name = "wyrmwatch-agent"
+description = "Reads the hardware of the machine it is installed on and reports to the Wyrmwatch dashboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "wyrmwatch-agent"
+path = "src/main.rs"
+
+[dependencies]
+wyrmwatch-core = { path = "../core" }

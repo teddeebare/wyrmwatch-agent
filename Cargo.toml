@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/agent"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/teddeebare/wyrmwatch-agent"
+rust-version = "1.80"
+
+[profile.release]
+# Small and self-contained: the agent is installed on every machine.
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

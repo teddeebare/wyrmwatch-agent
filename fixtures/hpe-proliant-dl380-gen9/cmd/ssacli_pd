@@ -1,0 +1,29 @@
+
+Smart HBA H240ar in Slot 0 (Embedded)     (sn: PDNLN0BRH71139)
+
+
+
+   Internal Drive Cage at Port 1I, Box 3 (Index 0), OK
+
+
+
+   Internal Drive Cage at Port 2I, Box 3 (Index 1), OK
+
+
+   Port Name: 1I
+
+   Port Name: 2I
+
+
+   HBA Drives
+
+      physicaldrive 1I:3:1 (port 1I:box 3:bay 1, SATA SSD, 250 GB, OK)
+      physicaldrive 1I:3:2 (port 1I:box 3:bay 2, SATA SSD, 250 GB, OK)
+      physicaldrive 1I:3:3 (port 1I:box 3:bay 3, SATA SSD, 2 TB, OK)
+      physicaldrive 1I:3:4 (port 1I:box 3:bay 4, SATA SSD, 2 TB, OK)
+      physicaldrive 2I:3:5 (port 2I:box 3:bay 5, SATA SSD, 2 TB, OK)
+      physicaldrive 2I:3:6 (port 2I:box 3:bay 6, SATA SSD, 2 TB, OK)
+      physicaldrive 2I:3:7 (port 2I:box 3:bay 7, SATA SSD, 4 TB, OK)
+      physicaldrive 2I:3:8 (port 2I:box 3:bay 8, SATA HDD, 500 GB, OK)
+
+   SEP (Vendor ID HP, Model H240ar) 379  (WWID: REDACTED

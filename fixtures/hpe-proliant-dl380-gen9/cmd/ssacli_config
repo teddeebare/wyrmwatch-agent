@@ -1,0 +1,373 @@
+
+Smart HBA H240ar in Slot 0 (Embedded)
+   Bus Interface: PCI
+   Slot: 0
+   Serial Number: REDACTED
+   Cache Serial Number: REDACTED
+   Controller Status: OK
+   Hardware Revision: B
+   Firmware Version: 7.20
+   Firmware Supports Online Firmware Activation: False
+   Cache Board Present: False
+   Controller Temperature (C): 47
+   Cache Module Temperature (C): 38
+   Number of Ports: 2 Internal only
+   SED Based Encryption Supported: False
+   Driver Name: hpsa
+   Driver Version: 3.4.20
+   WWN Port: REDACTED
+   HBA Mode Enabled: True
+   PCI Address (Domain:Bus:Device.Function): 0000:03:00.0
+   Negotiated PCIe Data Rate: PCIe 3.0 x8 (7880 MB/s)
+   Controller Mode: HBA
+   Pending Controller Mode: HBA
+   Controller Mode Reboot: Not Required
+   Port Max Phy Rate Limiting Supported: False
+   Current Power Mode: MaxPerformance
+   Survival Mode: Enabled
+   Sanitize Erase Supported: True
+   Primary Boot Volume: None
+   Secondary Boot Volume: None
+   SPDM Supports Get Slot Certificate Chain: no
+   SPDM Supports Get Controller Info       : no
+   SPDM Supports Get Slot Info             : no
+   SPDM Supports Set Import Certificate    : no
+   SPDM Supports Set Invalidate Slot       : no
+   Persistent Event Log Policy Change Supported: False
+   UEFI Health Reporting Mode Supported: False
+   Firmware Supports NVMe Log Pages: False
+   Firmware Supports NAND Field: False
+   Firmware Supports NOR Field: False
+
+
+
+
+   Internal Drive Cage at Port 1I, Box 3 (Index 0), OK
+
+      Drive Bays: 4
+      Port: 1I
+      Box: 3
+      Box Index: 0
+      Location: Internal
+
+   Physical Drives
+      physicaldrive 1I:3:4 (port 1I:box 3:bay 4, SATA SSD, 2 TB, OK)
+      physicaldrive 1I:3:3 (port 1I:box 3:bay 3, SATA SSD, 2 TB, OK)
+      physicaldrive 1I:3:2 (port 1I:box 3:bay 2, SATA SSD, 250 GB, OK)
+      physicaldrive 1I:3:1 (port 1I:box 3:bay 1, SATA SSD, 250 GB, OK)
+
+
+
+   Internal Drive Cage at Port 2I, Box 3 (Index 1), OK
+
+      Drive Bays: 4
+      Port: 2I
+      Box: 3
+      Box Index: 1
+      Location: Internal
+
+   Physical Drives
+      physicaldrive 2I:3:5 (port 2I:box 3:bay 5, SATA SSD, 2 TB, OK)
+      physicaldrive 2I:3:6 (port 2I:box 3:bay 6, SATA SSD, 2 TB, OK)
+      physicaldrive 2I:3:7 (port 2I:box 3:bay 7, SATA SSD, 4 TB, OK)
+      physicaldrive 2I:3:8 (port 2I:box 3:bay 8, SATA HDD, 500 GB, OK)
+
+
+   Port Name: 1I
+         Port ID: 0
+         Port Connection Number: 0
+         SAS Address: 0000000000000000
+         Port Location: Internal
+         Port Phy Count: 4
+
+   Port Name: 2I
+         Port ID: 1
+         Port Connection Number: 1
+         SAS Address: 0000000000000000
+         Port Location: Internal
+         Port Phy Count: 4
+
+
+   HBA Drives
+
+      physicaldrive 1I:3:1
+         Port: 1I
+         Box: 3
+         Bay: 1
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 250 GB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/4096
+         Firmware Revision: M3CR046
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     CT250MX500SSD1
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 34
+         Maximum Temperature (C): 44
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdd 
+         Mount Points: None
+         Sanitize Erase Supported: True
+         Unrestricted Sanitize Supported: True
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 1I:3:2
+         Port: 1I
+         Box: 3
+         Bay: 2
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 250 GB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/4096
+         Firmware Revision: M3CR046
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     CT250MX500SSD1
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 33
+         Maximum Temperature (C): 44
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdc 
+         Mount Points: 1.0 GiB Partition   1 /boot/efi
+         Disk Partition Information
+            Partition   1: Basic, 1.0 GiB, /boot/efi
+         Sanitize Erase Supported: True
+         Unrestricted Sanitize Supported: True
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 1I:3:3
+         Port: 1I
+         Box: 3
+         Bay: 3
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 2 TB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/512
+         Firmware Revision: SVT03B6Q
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     Samsung SSD 870
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 32
+         Maximum Temperature (C): 45
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdb 
+         Mount Points: None
+         Sanitize Erase Supported: False
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 1I:3:4
+         Port: 1I
+         Box: 3
+         Bay: 4
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 2 TB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/4096
+         Firmware Revision: M3CR046
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     CT2000MX500SSD1
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 32
+         Maximum Temperature (C): 42
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sda 
+         Mount Points: None
+         Sanitize Erase Supported: True
+         Unrestricted Sanitize Supported: True
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 2I:3:5
+         Port: 2I
+         Box: 3
+         Bay: 5
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 2 TB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/512
+         Firmware Revision: SVT03B6Q
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     Samsung SSD 870
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 31
+         Maximum Temperature (C): 44
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sde 
+         Mount Points: None
+         Sanitize Erase Supported: False
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 2I:3:6
+         Port: 2I
+         Box: 3
+         Bay: 6
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 2 TB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/4096
+         Firmware Revision: M3CR046
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     CT2000MX500SSD1
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 29
+         Maximum Temperature (C): 41
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdf 
+         Mount Points: None
+         Sanitize Erase Supported: True
+         Unrestricted Sanitize Supported: True
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 2I:3:7
+         Port: 2I
+         Box: 3
+         Bay: 7
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: Solid State SATA
+         Size: 4 TB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/512
+         Firmware Revision: SVQ02B6Q
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     Samsung SSD 870
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 29
+         Maximum Temperature (C): 53
+         SSD Smart Trip Wearout: Not Supported
+         PHY Count: 1
+         PHY Transfer Rate: 6.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdg 
+         Mount Points: 3.6 TiB Partition   1 /mnt/immich-ssd
+         Disk Partition Information
+            Partition   1: Basic, 3.6 TiB, /mnt/immich-ssd
+         Sanitize Erase Supported: False
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+      physicaldrive 2I:3:8
+         Port: 2I
+         Box: 3
+         Bay: 8
+         Status: OK
+         Drive Type: HBA Mode Drive
+         Interface Type: SATA
+         Size: 500 GB
+         Drive exposed to OS: True
+         Logical/Physical Block Size: 512/4096
+         Rotational Speed: 5400
+         Firmware Revision: 0001YAM1
+         Serial Number: REDACTED
+         WWID: REDACTED
+         Model: ATA     ST500LT012-9WS14
+         SATA NCQ Capable: True
+         SATA NCQ Enabled: True
+         Current Temperature (C): 29
+         Maximum Temperature (C): 47
+         PHY Count: 1
+         PHY Transfer Rate: 3.0Gbps
+         PHY Physical Link Rate: Unknown
+         PHY Maximum Link Rate: Unknown
+         Drive Authentication Status: OK
+         Carrier Application Version: 11
+         Carrier Bootloader Version: 6
+         Disk Name: /dev/sdh 
+         Mount Points: 465.7 GiB Partition   1 /dflux
+         Disk Partition Information
+            Partition   1: Basic, 465.7 GiB, /dflux
+         Sanitize Erase Supported: False
+         Shingled Magnetic Recording Support: None
+         Multi-Actuator Drive: False
+         Write Cache Status: Enabled
+
+
+   SEP (Vendor ID HP, Model H240ar) 379 
+      Device Number: 379
+      Firmware Version: 7.20
+      WWID: REDACTED
+      Vendor ID: HP
+      Model: H240ar

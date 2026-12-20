@@ -1,0 +1,17 @@
+crw------- 1 240,  0 Dec  9 14:46 /dev/hpilo/d0ccb0
+crw------- 1 240,  1 Dec  9 14:46 /dev/hpilo/d0ccb1
+crw------- 1 240, 10 Dec  9 14:46 /dev/hpilo/d0ccb10
+crw------- 1 240, 11 Dec  9 14:46 /dev/hpilo/d0ccb11
+crw------- 1 240, 12 Dec  9 14:46 /dev/hpilo/d0ccb12
+crw------- 1 240, 13 Dec  9 14:46 /dev/hpilo/d0ccb13
+crw------- 1 240, 14 Dec  9 14:46 /dev/hpilo/d0ccb14
+crw------- 1 240, 15 Dec  9 14:46 /dev/hpilo/d0ccb15
+crw------- 1 240,  2 Dec  9 14:46 /dev/hpilo/d0ccb2
+crw------- 1 240,  3 Dec  9 14:46 /dev/hpilo/d0ccb3
+crw------- 1 240,  4 Dec  9 14:46 /dev/hpilo/d0ccb4
+crw------- 1 240,  5 Dec  9 14:46 /dev/hpilo/d0ccb5
+crw------- 1 240,  6 Dec  9 14:46 /dev/hpilo/d0ccb6
+crw------- 1 240,  7 Dec  9 14:46 /dev/hpilo/d0ccb7
+crw------- 1 240,  8 Dec  9 14:46 /dev/hpilo/d0ccb8
+crw------- 1 240,  9 Dec  9 14:46 /dev/hpilo/d0ccb9
+crw------- 1 241,  0 Dec  9 14:46 /dev/ipmi0

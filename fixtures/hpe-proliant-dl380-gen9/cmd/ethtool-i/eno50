@@ -1,0 +1,10 @@
+driver: bnx2x
+version: 6.8.0-155-generic
+firmware-version: mbi 7.19.2 bc 7.16.5 phy 1.34
+expansion-rom-version: 
+bus-info: 0000:04:00.1
+supports-statistics: yes
+supports-test: yes
+supports-eeprom-access: yes
+supports-register-dump: yes
+supports-priv-flags: yes

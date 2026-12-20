@@ -1,0 +1,16 @@
+NAME    SIZE ROTA TYPE MODEL              TRAN   STATE
+loop0  14.9M    0 loop                           
+loop1  14.9M    0 loop                           
+loop2    74M    0 loop                           
+loop3    74M    0 loop                           
+loop4  44.7M    0 loop                           
+loop5  32.5M    0 loop                           
+sda     1.8T    0 disk CT2000MX500SSD1    sas    running
+sdb     1.8T    0 disk Samsung SSD 870    sas    running
+sdc   232.9G    0 disk CT250MX500SSD1     sas    running
+sdd   232.9G    0 disk CT250MX500SSD1     sas    running
+sde     1.8T    0 disk Samsung SSD 870    sas    running
+sdf     1.8T    0 disk CT2000MX500SSD1    sas    running
+sdg     3.6T    0 disk Samsung SSD 870    sas    running
+sdh   465.8G    1 disk ST500LT012-9WS14   sas    running
+sr0    1024M    1 rom  hp CDDVDW SU-208GB sata   running

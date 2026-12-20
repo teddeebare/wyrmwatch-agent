@@ -26,6 +26,7 @@ redact() {
         -e 's/\([0-9A-Fa-f][0-9A-Fa-f]:\)\{5\}[0-9A-Fa-f][0-9A-Fa-f]/00:00:5e:00:53:00/g' \
         -e 's/\b[0-9A-Fa-f]\{16\}\b/0000000000000000/g' \
         -e 's/^\([[:space:]]*\(Local Time is\|Current Time\|Date and time\)[^:]*:\).*/\1 REDACTED/' \
+        -e 's/[0-9][0-9]\/[0-9][0-9]\/[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9] [A-Z][A-Z][A-Z]*/REDACTED-TIME/g' \
         -e "s/${HOST_FULL:-__none__}/host/g" \
         -e "s/${HOST_SHORT:-__none__}/host/g" \
         -e 's/^\([[:space:]]*[^:=]*\([Ss]erial\|SERIAL\|WWN\|WWID\|wwid\|UUID\|[Uu]uid\|GUID\|[Aa]sset [Tt]ag\|[Uu]nique\|[Ll]ogical [Uu]nit\|EUI\)[^:=]*[:=]\).*/\1 REDACTED/'
@@ -176,10 +177,17 @@ if [ "$(id -u)" = 0 ]; then
     cmd ssacli_config ssacli ctrl all show config detail
     cmd ssacli_pd ssacli ctrl all show config
     cmd storcli storcli /call show all
+    # The management controller, through the in-band device. Not the network side
+    # (no lan, user or sel output), which holds addresses and account names.
+    cmd ipmi_mc_info ipmitool mc info
+    cmd ipmi_chassis_status ipmitool chassis status
+    cmd ipmi_sdr_elist ipmitool sdr elist
+    cmd ipmi_sensor ipmitool sensor
+    cmd ipmi_dcmi_power ipmitool dcmi power reading
 fi
 
 # --- What is installed (names only) -----------------------------------------
-for t in ipmitool smartctl ssacli storcli sensors nvidia-smi ethtool docker podman \
+for t in ipmitool hponcfg ilorest smartctl ssacli storcli sensors nvidia-smi ethtool docker podman \
          upsc apcaccess snmpd tailscale zpool mdadm vcgencmd; do
     if command -v "$t" > /dev/null 2>&1; then
         printf '@@FILE tools/%s\ninstalled\n@@END\n' "$t"

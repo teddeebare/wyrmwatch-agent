@@ -63,11 +63,11 @@ SCT capabilities: 	       (0x103d)	SCT Status supported.
 SMART Attributes Data Structure revision number: 10
 Vendor Specific SMART Attributes with Thresholds:
 ID# ATTRIBUTE_NAME          FLAGS    VALUE WORST THRESH FAIL RAW_VALUE
-  1 Raw_Read_Error_Rate     POSR-K   119   099   006    -    203292392
+  1 Raw_Read_Error_Rate     POSR-K   119   099   006    -    203342096
   3 Spin_Up_Time            PO---K   099   099   000    -    0
   4 Start_Stop_Count        -O--CK   100   100   000    -    459
   5 Reallocated_Sector_Ct   PO--CK   100   100   036    -    0
-  7 Seek_Error_Rate         POSR-K   069   060   030    -    8608054094
+  7 Seek_Error_Rate         POSR-K   069   060   030    -    8608054124
   9 Power_On_Hours          -O--CK   079   079   000    -    18891
  10 Spin_Retry_Count        PO--CK   100   100   097    -    0
  12 Power_Cycle_Count       -O--CK   100   100   000    -    459
@@ -79,7 +79,7 @@ ID# ATTRIBUTE_NAME          FLAGS    VALUE WORST THRESH FAIL RAW_VALUE
 190 Airflow_Temperature_Cel -O---K   071   053   045    -    29 (Min/Max 27/35)
 191 G-Sense_Error_Rate      -O--CK   100   100   000    -    45
 192 Power-Off_Retract_Count -O---K   100   100   000    -    191
-193 Load_Cycle_Count        -O--CK   035   035   000    -    131897
+193 Load_Cycle_Count        -O--CK   035   035   000    -    131906
 194 Temperature_Celsius     -O---K   029   047   000    -    29 (0 11 0 0 0)
 196 Reallocated_Event_Count -O--CK   100   100   000    -    0
 197 Current_Pending_Sector  -O--CK   100   100   000    -    0
@@ -142,17 +142,16 @@ Device State:                        Active (0)
 Current Temperature:                    29 Celsius
 Power Cycle Min/Max Temperature:     27/35 Celsius
 Lifetime    Min/Max Temperature:     11/47 Celsius
-Under/Over Temperature Limit Count:   0/1287
+Under/Over Temperature Limit Count:   0/1288
 
 SCT Temperature History Version:     2
 Temperature Sampling Period:         1 minute
 Temperature Logging Interval:        30 minutes
 Min/Max recommended Temperature:      0/ 0 Celsius
 Min/Max Temperature Limit:            0/ 0 Celsius
-Temperature History Size (Index):    128 (55)
+Temperature History Size (Index):    128 (56)
 
 Index    Estimated Time   Temperature Celsius
-  56    2026-12-17 20:00    33  **************
   57    2026-12-17 20:30    32  *************
   58    2026-12-17 21:00    33  **************
   59    2026-12-17 21:30    32  *************
@@ -197,6 +196,7 @@ Index    Estimated Time   Temperature Celsius
   37    2026-12-20 02:30    28  *********
  ...    ..( 17 skipped).    ..  *********
   55    2026-12-20 11:30    28  *********
+  56    2026-12-20 12:00    29  **********
 
 SCT Error Recovery Control:
            Read: Disabled

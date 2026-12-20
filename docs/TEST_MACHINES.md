@@ -14,7 +14,7 @@ Fixture: [`fixtures/hpe-proliant-dl380-gen9/`](../fixtures/hpe-proliant-dl380-ge
 | CPUs | 2 × Intel Xeon E5-2650 v4, 12 cores each, 24 threads each, 48 logical (1.2 to 2.9 GHz) |
 | Memory | about 189 GiB visible: 6 × 32 GB HP DDR4-2133 ECC modules in 24 slots |
 | Power supplies | 2 × 800 W (HP 720479-B21), both present and OK per the BIOS tables |
-| Management controller | iLO 4. Its data is reached from the inside: `/dev/ipmi0` and the `hpilo` driver are present, both root only |
+| Management controller | iLO 4, firmware 2.82, IPMI 2.0. Reached from the inside through `/dev/ipmi0` (root only); no network access to the iLO is needed |
 | Storage controller | HPE Smart HBA H240ar, firmware 7.20, **in HBA mode** (`hpsa` driver): no hardware RAID, every disk appears on its own. It reports its own temperature (47 C) |
 | Disks | 7 SATA SSDs and 1 SATA HDD in two 4-bay cages (Crucial MX500, Samsung 870, a Seagate 2.5-inch HDD), plus a DVD drive. SMART works directly on each, and the controller reports each drive's temperature too |
 | Software RAID | `md0`, RAID 1, on two of the 250 GB SSDs |
@@ -23,7 +23,8 @@ Fixture: [`fixtures/hpe-proliant-dl380-gen9/`](../fixtures/hpe-proliant-dl380-ge
 | Graphics | Matrox G200EH (the iLO's), Intel Arc A380 (`i915`) |
 | UPS | the NUT client (`upsc`) is installed |
 | Containers | Docker |
-| Not installed | `ipmitool`, `nvidia-smi`, `hpasmcli` |
+| Not installed | `nvidia-smi`, `hpasmcli`, `hponcfg`, `ilorest` |
+| Installed for development | `ipmitool` 1.8.19, to record and cross-check what the iLO reports. The agent will not need it |
 
 ### What a normal user can read
 
@@ -47,11 +48,22 @@ Fixture: [`fixtures/hpe-proliant-dl380-gen9/`](../fixtures/hpe-proliant-dl380-ge
 
 - **The ACPI power meter (`hwmon0`, `ACPI000D`) gives nothing.** It has no readings even for root, so it is
   not a source of server power.
-- **`ipmitool` is not installed**, so nothing from the iLO is captured yet: server power, fans, inlet and
-  exhaust temperature and power supply state have to come from the IPMI device itself (`/dev/ipmi0`, root
-  only). The agent will speak to it directly, and its own recording becomes the fixture. This is the first
-  real piece of collector work.
-- **No fans and no board temperatures** appear in `hwmon`. On this machine they exist only in the iLO.
+- **No fans and no board temperatures** appear in `hwmon`. On this machine they come only from the iLO, below.
+
+### What the iLO reports over IPMI (captured with `ipmitool`)
+
+| Group | What is there |
+|---|---|
+| Temperatures | 44 sensors: inlet and front ambient, both CPUs, four DIMM groups, drive maximum, chipset, both power supplies (inlet and internal), voltage regulators, six PCI zones, I/O, battery and iLO zones, the storage controller and the LOM card. Some bays and slots read `Disabled` |
+| Fans | 6 fans, each with a duty cycle in percent and a presence flag, and an overall redundancy state |
+| Power | Each of the 2 supplies' output in watts, a power meter in watts, a power supplies redundancy state; and the standard DCMI reading: instantaneous, minimum, maximum and average watts over a 300 second window |
+| Drives | A presence sensor for each of the 8 bays |
+| Chassis | Power state, restore policy, fault and intrusion flags, from `chassis status` |
+| Thresholds | Upper critical or non-critical limits for most temperatures, from `ipmitool sensor` |
+
+The iLO is a better source than the OS for server power (131 W instantaneous when captured) and for fans. It also
+duplicates some of what Linux shows (disk and chipset temperatures), so the agent should treat those as two
+views of one reading and not add them twice.
 
 ## To record
 

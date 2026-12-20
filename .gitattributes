@@ -1,0 +1,3 @@
+# Scripts and fixtures are read on Linux and compared byte for byte: keep LF everywhere.
+*.sh text eol=lf
+fixtures/** text eol=lf

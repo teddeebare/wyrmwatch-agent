@@ -1,23 +1,23 @@
 UID              | 01h | ok  | 23.1 | 
 Sys Health LED   | 02h | ok  | 23.2 | 
-01-Inlet Ambient | 03h | ok  | 64.1 | 25 degrees C
+01-Inlet Ambient | 03h | ok  | 64.1 | 22 degrees C
 02-CPU 1         | 04h | ok  | 65.1 | 40 degrees C
 03-CPU 2         | 05h | ok  | 65.2 | 40 degrees C
-04-P1 DIMM 1-6   | 06h | ok  | 32.1 | 33 degrees C
-05-P1 DIMM 7-12  | 07h | ok  | 32.2 | 33 degrees C
-06-P2 DIMM 1-6   | 08h | ok  | 32.3 | 32 degrees C
-07-P2 DIMM 7-12  | 09h | ok  | 32.4 | 33 degrees C
+04-P1 DIMM 1-6   | 06h | ok  | 32.1 | 31 degrees C
+05-P1 DIMM 7-12  | 07h | ok  | 32.2 | 31 degrees C
+06-P2 DIMM 1-6   | 08h | ok  | 32.3 | 31 degrees C
+07-P2 DIMM 7-12  | 09h | ok  | 32.4 | 31 degrees C
 08-HD Max        | 0Ah | ok  |  4.1 | 35 degrees C
 09-Exp Bay Drive | 0Bh | ns  |  4.2 | Disabled
 10-Chipset       | 0Ch | ok  | 66.1 | 43 degrees C
-11-PS 1 Inlet    | 0Dh | ok  | 10.1 | 32 degrees C
-12-PS 2 Inlet    | 0Eh | ok  | 10.2 | 33 degrees C
-13-VR P1         | 0Fh | ok  | 20.1 | 42 degrees C
-14-VR P2         | 10h | ok  | 20.2 | 43 degrees C
-15-VR P1 Mem     | 11h | ok  | 20.3 | 36 degrees C
-16-VR P1 Mem     | 12h | ok  | 20.4 | 35 degrees C
-17-VR P2 Mem     | 13h | ok  | 20.5 | 36 degrees C
-18-VR P2 Mem     | 14h | ok  | 20.6 | 36 degrees C
+11-PS 1 Inlet    | 0Dh | ok  | 10.1 | 31 degrees C
+12-PS 2 Inlet    | 0Eh | ok  | 10.2 | 31 degrees C
+13-VR P1         | 0Fh | ok  | 20.1 | 41 degrees C
+14-VR P2         | 10h | ok  | 20.2 | 40 degrees C
+15-VR P1 Mem     | 11h | ok  | 20.3 | 34 degrees C
+16-VR P1 Mem     | 12h | ok  | 20.4 | 33 degrees C
+17-VR P2 Mem     | 13h | ok  | 20.5 | 35 degrees C
+18-VR P2 Mem     | 14h | ok  | 20.6 | 34 degrees C
 19-PS 1 Internal | 15h | ok  | 10.1 | 40 degrees C
 20-PS 2 Internal | 16h | ok  | 10.2 | 40 degrees C
 21-PCI 1         | 17h | ns  | 11.1 | Disabled
@@ -26,50 +26,50 @@ Sys Health LED   | 02h | ok  | 23.2 |
 24-PCI 4         | 1Ah | ns  | 11.7 | Disabled
 25-PCI 5         | 1Bh | ns  | 11.8 | Disabled
 26-PCI 6         | 1Ch | ns  | 11.9 | Disabled
-27-HD Controller | 1Dh | ok  | 11.10 | 60 degrees C
-28-LOM Card      | 1Eh | ok  | 11.11 | 58 degrees C
+27-HD Controller | 1Dh | ok  | 11.10 | 59 degrees C
+28-LOM Card      | 1Eh | ok  | 11.11 | 59 degrees C
 29-LOM           | 1Fh | ns  | 66.12 | Disabled
-30-Front Ambient | 20h | ok  | 64.3 | 34 degrees C
-31-PCI 1 Zone.   | 21h | ok  | 16.4 | 35 degrees C
-32-PCI 2 Zone.   | 22h | ok  | 16.5 | 36 degrees C
-33-PCI 3 Zone.   | 23h | ok  | 16.6 | 36 degrees C
-34-PCI 4 Zone    | 24h | ok  | 16.7 | 34 degrees C
-35-PCI 5 Zone    | 25h | ok  | 16.8 | 36 degrees C
-36-PCI 6 Zone    | 26h | ok  | 16.9 | 36 degrees C
+30-Front Ambient | 20h | ok  | 64.3 | 32 degrees C
+31-PCI 1 Zone.   | 21h | ok  | 16.4 | 33 degrees C
+32-PCI 2 Zone.   | 22h | ok  | 16.5 | 34 degrees C
+33-PCI 3 Zone.   | 23h | ok  | 16.6 | 35 degrees C
+34-PCI 4 Zone    | 24h | ok  | 16.7 | 33 degrees C
+35-PCI 5 Zone    | 25h | ok  | 16.8 | 34 degrees C
+36-PCI 6 Zone    | 26h | ok  | 16.9 | 34 degrees C
 37-HD Cntlr Zone | 27h | ok  | 11.12 | 39 degrees C
-38-I/O Zone      | 28h | ok  | 66.13 | 36 degrees C
-39-P/S 2 Zone    | 29h | ok  | 66.14 | 34 degrees C
-40-Battery Zone  | 2Ah | ok  | 40.3 | 36 degrees C
-41-iLO Zone      | 2Bh | ok  |  6.2 | 41 degrees C
+38-I/O Zone      | 28h | ok  | 66.13 | 35 degrees C
+39-P/S 2 Zone    | 29h | ok  | 66.14 | 33 degrees C
+40-Battery Zone  | 2Ah | ok  | 40.3 | 34 degrees C
+41-iLO Zone      | 2Bh | ok  |  6.2 | 40 degrees C
 42-Rear HD Max   | 2Ch | ns  |  4.3 | Disabled
-43-Storage Batt  | 2Dh | ok  | 40.4 | 32 degrees C
-44-Fuse          | 2Eh | ok  | 10.4 | 35 degrees C
-Fan 1            | 2Fh | ok  | 29.1 | 16.07 percent, Transition to Running
-Fan 1 DutyCycle  | 30h | ok  | 29.1 | 16.07 percent
+43-Storage Batt  | 2Dh | ok  | 40.4 | 30 degrees C
+44-Fuse          | 2Eh | ok  | 10.4 | 33 degrees C
+Fan 1            | 2Fh | ok  | 29.1 | 12.54 percent, Transition to Running
+Fan 1 DutyCycle  | 30h | ok  | 29.1 | 12.54 percent
 Fan 1 Presence   | 31h | ok  | 29.1 | Device Present
-Fan 2            | 32h | ok  | 29.2 | 32.14 percent, Transition to Running
-Fan 2 DutyCycle  | 33h | ok  | 29.2 | 32.14 percent
+Fan 2            | 32h | ok  | 29.2 | 25.48 percent, Transition to Running
+Fan 2 DutyCycle  | 33h | ok  | 29.2 | 25.48 percent
 Fan 2 Presence   | 34h | ok  | 29.2 | Device Present
-Fan 3            | 35h | ok  | 29.3 | 32.14 percent, Transition to Running
-Fan 3 DutyCycle  | 36h | ok  | 29.3 | 32.14 percent
+Fan 3            | 35h | ok  | 29.3 | 25.48 percent, Transition to Running
+Fan 3 DutyCycle  | 36h | ok  | 29.3 | 25.48 percent
 Fan 3 Presence   | 37h | ok  | 29.3 | Device Present
-Fan 4            | 38h | ok  | 29.4 | 32.14 percent, Transition to Running
-Fan 4 DutyCycle  | 39h | ok  | 29.4 | 32.14 percent
+Fan 4            | 38h | ok  | 29.4 | 25.48 percent, Transition to Running
+Fan 4 DutyCycle  | 39h | ok  | 29.4 | 25.48 percent
 Fan 4 Presence   | 3Ah | ok  | 29.4 | Device Present
-Fan 5            | 3Bh | ok  | 29.5 | 32.14 percent, Transition to Running
-Fan 5 DutyCycle  | 3Ch | ok  | 29.5 | 32.14 percent
+Fan 5            | 3Bh | ok  | 29.5 | 25.48 percent, Transition to Running
+Fan 5 DutyCycle  | 3Ch | ok  | 29.5 | 25.48 percent
 Fan 5 Presence   | 3Dh | ok  | 29.5 | Device Present
-Fan 6            | 3Eh | ok  | 29.6 | 25.48 percent, Transition to Running
-Fan 6 DutyCycle  | 3Fh | ok  | 29.6 | 25.48 percent
+Fan 6            | 3Eh | ok  | 29.6 | 20.38 percent, Transition to Running
+Fan 6 DutyCycle  | 3Fh | ok  | 29.6 | 20.38 percent
 Fan 6 Presence   | 40h | ok  | 29.6 | Device Present
-Power Supply 1   | 41h | ok  | 10.1 | 80 Watts, Presence detected
-PS 1 Output      | 42h | ok  | 10.1 | 80 Watts
+Power Supply 1   | 41h | ok  | 10.1 | 75 Watts, Presence detected
+PS 1 Output      | 42h | ok  | 10.1 | 75 Watts
 PS 1 Presence    | 43h | ok  | 10.1 | Device Present
 Power Supply 2   | 44h | ok  | 10.2 | 50 Watts, Presence detected
 PS 2 Output      | 45h | ok  | 10.2 | 50 Watts
 PS 2 Presence    | 46h | ok  | 10.2 | Device Present
-Power Meter      | 47h | ok  |  7.1 | 115 Watts, Device Enabled
-PwrMeter Output  | 48h | ok  |  7.1 | 115 Watts
+Power Meter      | 47h | ok  |  7.1 | 130 Watts, Device Enabled
+PwrMeter Output  | 48h | ok  |  7.1 | 130 Watts
 Power Supplies   | 49h | ok  | 10.3 | Fully Redundant
 Fans             | 4Ah | ok  | 29.8 | Fully Redundant
 Megacell Status  | 4Bh | ok  | 40.1 | Presence Detected

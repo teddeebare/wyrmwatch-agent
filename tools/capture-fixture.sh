@@ -104,6 +104,15 @@ file /proc/spl/kstat/zfs/arcstats
 for d in /sys/class/hwmon/hwmon*; do
     [ -e "$d" ] || continue
     files_in "$d"
+    # Older drivers, the ACPI power meter among them, keep their readings on the
+    # device. Only named files are taken: that folder can hold serial numbers.
+    if [ ! -e "$d/name" ]; then
+        for f in "$d"/device/name "$d"/device/*_input "$d"/device/*_average \
+                 "$d"/device/*_average_interval "$d"/device/*_label "$d"/device/*_min \
+                 "$d"/device/*_max "$d"/device/*_crit "$d"/device/*_cap "$d"/device/*_alarm; do
+            file "$f"
+        done
+    fi
     link "$d/device"
     link "$d/device/driver"
 done
@@ -126,6 +135,51 @@ for d in /sys/class/power_supply/*; do
     files_in "$d"
 done
 cmd sensors sensors -u
+if command -v nvidia-smi > /dev/null 2>&1; then
+    cmd nvidia_smi nvidia-smi --query-gpu=name,driver_version,temperature.gpu,fan.speed,power.draw --format=csv
+fi
+
+# --- I2C and SMBus ------------------------------------------------------------
+# What the kernel already knows: the buses, the chips on them and their drivers.
+# Nothing is sent over a bus. Scanning one (i2cdetect -y, sensors-detect) writes
+# to it, which on some boards has upset or damaged a chip.
+for d in /sys/bus/i2c/devices/*; do
+    [ -e "$d" ] || continue
+    file "$d/name"
+    link "$d/driver"
+done
+cmd i2c_adapters i2cdetect -l
+
+# --- How the machine is doing -------------------------------------------------
+# Mounts and pool names are left out: they tend to name servers and people.
+for f in /proc/stat /proc/uptime /proc/vmstat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io \
+         /proc/sys/fs/file-nr /proc/sys/kernel/osrelease /proc/net/sockstat /proc/net/snmp; do
+    file "$f"
+done
+for d in /sys/devices/system/cpu/cpu[0-9]*; do
+    file "$d/cpufreq/scaling_cur_freq"
+    file "$d/thermal_throttle/core_throttle_count"
+    file "$d/thermal_throttle/package_throttle_count"
+done
+for d in /sys/devices/system/edac/mc/mc[0-9]*; do
+    file "$d/ce_count"
+    file "$d/ue_count"
+    for m in "$d"/dimm[0-9]* "$d"/rank[0-9]*; do
+        file "$m/dimm_label"
+        file "$m/dimm_ce_count"
+        file "$m/dimm_ue_count"
+    done
+done
+for d in /sys/bus/pci/devices/*; do
+    file "$d/aer_dev_correctable"
+    file "$d/aer_dev_fatal"
+    file "$d/aer_dev_nonfatal"
+done
+for d in /sys/block/md*/md; do
+    file "$d/array_state"
+    file "$d/degraded"
+    file "$d/sync_action"
+done
 
 # --- Management controller, from the inside ---------------------------------
 cmd ipmi_devices sh -c 'ls -l /dev/ipmi* /dev/hpilo/* 2>&1 | sed "s/^\([^ ]* *[^ ]* *\)[^ ]* *[^ ]* */\1/"'
@@ -147,7 +201,7 @@ file /proc/net/dev
 for d in /sys/class/net/*; do
     name=${d##*/}
     case $name in veth* | br-* | lo) continue ;; esac
-    for f in operstate carrier speed duplex mtu type; do
+    for f in operstate carrier carrier_changes speed duplex mtu type; do
         file "$d/$f"
     done
     link "$d/device"

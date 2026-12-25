@@ -3,6 +3,7 @@
 //! attribute and an interface's error count are all sensors.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fmt;
 
 const MAX_ID_BYTES: usize = 200;
@@ -20,6 +21,10 @@ pub enum Kind {
     Percent,
     Bytes,
     Rate,
+    /// Time spent or passed, in seconds.
+    Time,
+    /// How fast something is clocked, in hertz.
+    Frequency,
     Count,
     State,
     Text,
@@ -67,8 +72,10 @@ impl std::error::Error for IdError {}
 ///
 /// Kernel numbering is not stable (`hwmon0` and `hwmon1` swap between boots),
 /// so an id says what the sensor is, not where the kernel put it:
-/// `hwmon:coretemp:Package id 0:temp1_input`, `smart:<serial>:temperature`,
-/// `net:eth0:rx_errors`. Parts are separated by `:`.
+/// `hwmon:coretemp:coretemp.0:temp1_input`, `smart:<serial>:temperature`,
+/// `net:eth0:rx_errors`. The parts, joined by `:`, are there to keep ids apart
+/// and readable. Nothing takes an id apart again: a part may hold a `:` itself,
+/// as a PCI address does.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct SensorId(String);
@@ -113,12 +120,13 @@ impl fmt::Display for SensorId {
 }
 
 /// One entry in the catalogue an agent reports after discovery.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Sensor {
     pub id: SensorId,
     pub kind: Kind,
     pub value_type: ValueType,
-    /// `C`, `rpm`, `V`, `A`, `W`, `Wh`, `%`, `B`, `B/s`, or empty for a state.
+    /// `C`, `rpm`, `V`, `A`, `W`, `J`, `%`, `B`, `B/s`, `s`, `Hz`, or empty for a
+    /// count or a state.
     pub unit: String,
     /// What a person sees: "Package id 0", "Fan 2", "Disk sda".
     pub label: String,
@@ -126,6 +134,14 @@ pub struct Sensor {
     pub source: String,
     /// The thing it belongs to: the machine, a disk, a NIC, a power supply.
     pub device: String,
+    /// For a counter that wraps round: the value after which it starts again at
+    /// zero. Without it a wrap would look like a huge fall.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wraps_at: Option<f64>,
+    /// What the hardware says about this sensor that does not change: limits
+    /// such as `max` and `crit`, in `unit`. A name ending in `_s` is in seconds.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub attributes: BTreeMap<String, f64>,
 }
 
 /// A reading: a number, or text for a state or text sensor.

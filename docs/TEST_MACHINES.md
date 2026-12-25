@@ -46,11 +46,32 @@ Fixture: [`fixtures/hpe-proliant-dl380-gen9/`](../fixtures/hpe-proliant-dl380-ge
 
 ### What is not there
 
-- **The ACPI power meter (`hwmon0`, `ACPI000D`) gives nothing.** It has no readings even for root, so it is
-  not a source of server power.
 - **No fans and no board temperatures** appear in `hwmon`. On this machine they come only from the iLO, below.
 
+### The ACPI power meter
+
+`hwmon0` (`ACPI000D`) does report the server's power: `sensors` read 119 W, averaged over 300 seconds, when the
+recording was made. Its files are in `hwmon0/device/`, which the capture script did not copy then, so the
+reading is not in the recording. The collector looks there, and the script now does too.
+
+### What the kernel reports besides sensors
+
+The agent reads processor time and throttling for all 48 threads, memory and the ZFS cache, error counts for the
+six memory modules and 39 PCI Express devices, pressure, the drives, the RAID array, the pool, filesystems and
+network interfaces. On 2026-12-25 its filesystem sizes matched `df` and its memory figures `/proc`.
+
+### The agent on this machine
+
+On 2026-12-25, run as a normal user and reporting every 10 seconds, it used 2.4 MB of memory and about 0.5
+percent of one core (about 46 ms of processor time a pass), and had a reading for 1,178 of 1,182 sensors. The
+other four are the power counters, which need root. A report was 82 KB, about 0.7 GB a day. It listens on no
+port.
+
 ### What the iLO reports over IPMI (captured with `ipmitool`)
+
+The agent reads all of this itself, through the IPMI device, without `ipmitool`. On 2026-12-25 it listed 97
+sensors here (finding them took about 4 s, one pass of readings about half a second) and agreed with
+`ipmitool` run straight afterwards.
 
 | Group | What is there |
 |---|---|

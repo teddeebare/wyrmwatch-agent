@@ -1,7 +1,8 @@
 # Agent protocol, version 2 (draft)
 
-Status: a draft to be argued with, written before any of it is built. It will change. The reasons for each
-choice are in the [plan](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/AGENT_PLAN.md).
+Status: a draft to be argued with. It will change. Built so far: joining, approval, the catalogue and samples,
+with readings shown live and none saved. Heartbeats, configuration, tracking, a backlog and pausing are not
+built. The reasons for each choice are in the [plan](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/AGENT_PLAN.md).
 
 The older ("classic") Python agent keeps using `POST /api/report`. That endpoint is left exactly as it is. This
 protocol is new and lives beside it under `/api/agent/v2/`. The dashboard turns a classic report into sensors,
@@ -36,22 +37,32 @@ Everything is a sensor (see `crates/core/src/sensor.rs`).
 
 ```json
 {
-  "id": "hwmon:coretemp:Package id 0:temp1_input",
+  "id": "hwmon:coretemp:coretemp.0:temp1_input",
   "kind": "temperature",
   "value_type": "gauge",
   "unit": "C",
   "label": "Package id 0",
-  "source": "hwmon",
-  "device": "cpu0"
+  "source": "hwmon:coretemp",
+  "device": "coretemp.0",
+  "attributes": { "max": 85.0, "crit": 95.0 }
 }
 ```
 
-- `kind`: `temperature`, `fan`, `voltage`, `current`, `power`, `energy`, `percent`, `bytes`, `rate`, `count`,
-  `state`, `text`.
+- `kind`: `temperature`, `fan`, `voltage`, `current`, `power`, `energy`, `percent`, `bytes`, `rate`, `time`,
+  `frequency`, `count`, `state`, `text`.
 - `value_type`: `gauge` (a value now), `counter` (a running total that only grows, sent raw; the dashboard works
   out the rate), `state` (one of a fixed set of values) or `text`.
 - `id` is stable and says what the sensor is, not where the kernel put it: kernel numbering changes between
-  boots. Parts are separated by `:`. At most 200 bytes, no control characters, no leading or trailing space.
+  boots. An id is one opaque string: the `:` between its parts is for people, and a part may hold one. At most
+  200 bytes, no control characters, no leading or trailing space.
+- `unit`: `C`, `rpm`, `V`, `A`, `W`, `J`, `%`, `B`, `B/s`, `s`, `Hz`, or empty for a count or a state.
+- `wraps_at` (optional, counters): the value after which the counter starts again at zero. A reading lower than
+  the one before it has wrapped.
+- `attributes` (optional): facts from the hardware that do not change, such as the limits `max` and `crit`, in
+  `unit`. A name ending in `_s` is in seconds.
+- Every sensor found is sent. Which to show, ignore or alarm on is chosen in the dashboard. The one thing left out
+  is a chip's own alarm flag when the limit behind it was never set (it reads 0), because such a flag stays raised
+  for good. The reading and the limit are still sent.
 
 ## Messages
 
@@ -83,8 +94,8 @@ Every sensor and device found. Sent after the first discovery, when it changes (
 
 ### Configuration: `GET /api/agent/v2/config`
 
-Which sensors to collect and how often. Nothing else: the dashboard cannot send a command line, only a choice
-from what the agent reported it can read.
+Which sensors the dashboard is tracking, and how often. Nothing else: the dashboard cannot send a command line,
+only a choice from what the agent reported it can read.
 
 ```json
 { "revision": 3, "sensors": [ { "id": "net:eth0:rx_errors", "interval_s": 30 } ] }
@@ -98,25 +109,107 @@ Readings grouped by sensor, each point `[unix milliseconds, value]`. The value i
 or text sensor.
 
 ```json
-{ "series": [ { "id": "hwmon:coretemp:Package id 0:temp1_input", "points": [[1700000000000, 51.0]] } ] }
+{ "series": [ { "id": "hwmon:coretemp:coretemp.0:temp1_input", "points": [[1700000000000, 51.0]] } ] }
 ```
 
-If the dashboard is unreachable the agent keeps collecting into a bounded on-disk buffer (for example 24 hours)
-and sends the backlog afterwards with the original timestamps. The dashboard ignores a point it already has.
+Tracked sensors are sent all the time, and the rest only while someone is looking (today the agent sends every
+reading every 10 seconds). **Only tracked sensors are stored.** For the rest the dashboard holds the latest
+value in memory, to show live, and never saves it. An admin chooses what is tracked, up to a limit per machine
+set in Settings.
 
-## Security (to be specified)
+If the dashboard is unreachable the agent holds readings of the tracked sensors in memory, within a fixed size,
+and sends them afterwards with their original times. It writes no readings to disk. The dashboard ignores a
+point it already has.
 
-- Each agent has its own Ed25519 key. Requests are signed over the body, a timestamp and a nonce, in the way the
-  classic agent's signed HTTP does, so they stay authentic over plain private HTTP. HTTPS provides privacy.
-- An admin approves each new agent. Keys can be replaced from the dashboard.
-- Configuration is signed by the dashboard and checked by the agent.
-- Releases are signed (SSH signatures, the same release key and trusted-signers file as the dashboard) and
-  verified before an update replaces the running file.
-- Credentials for polled devices go only to the poller that needs them, never to an agent.
+## Modules, inventory and events (not built)
+
+The agent is made of modules; the reasons and the list are in section 4a of the plan. These messages are signed
+and checked like the others.
+
+### Modules: `PUT /api/agent/v2/modules`
+
+What the agent has, sent when it starts and when that changes.
+
+```json
+{ "modules": [ { "name": "drive_health", "can_run": true, "why_not": "", "private": false, "allowed": true,
+                 "rhythm": "periodic", "interval_s": 3600, "cost_ms": 120 } ] }
+```
+
+`rhythm` is `constant`, `periodic`, `change`, `event` or `watched`. The configuration names the modules wanted:
+`"modules": ["sensors", "storage"]`. A private module stays off unless `allowed` on the machine, whatever the
+configuration says. The heartbeat reply carries `"watching": true` while someone has the machine's page open, and
+the agent then sends everything.
+
+### Inventory: `PUT /api/agent/v2/inventory`
+
+One module's whole list, sent when it changes.
+
+```json
+{ "module": "drive_health",
+  "items": [ { "id": "disk:<wwid>", "device": "sdc", "facts": { "model": "<model>", "firmware": "<version>" } } ] }
+```
+
+### Events: `POST /api/agent/v2/events`
+
+```json
+{ "events": [ { "id": "1700000000-41", "time": 1700000050000, "module": "kernel_errors", "severity": "serious",
+                "device": "sdc", "text": "I/O error, sector 2048" } ] }
+```
+
+`severity` is `info`, `warning` or `serious`. The reply names what the dashboard has stored,
+`{"confirmed": ["1700000000-41"]}`; the agent keeps an event until it is confirmed, and the dashboard ignores one
+it already has. The text is only ever data.
+
+## Security
+
+**Encrypted.** Agents use HTTPS, TLS 1.3 only, on a port of the dashboard's own (9096 unless changed) that serves
+nothing but these routes. No public certificate or domain name is needed: the dashboard makes its own
+certificate, the agent is given its SHA-256 fingerprint when it joins and accepts no other, so an inspecting
+firewall cannot read it either. (Accepting a public certificate behind a reverse proxy is not built.)
+
+**One key per machine.** Each agent makes an Ed25519 key when it joins. The private half stays on that machine,
+readable only by its owner. The dashboard holds public halves only, so a stolen dashboard database cannot be
+used to pose as an agent. An agent's id is the SHA-256 of its public key.
+
+**Approval.** A new agent is `pending` until an admin approves it, after checking that the first 16 digits of its
+id are the same on the machine and in the dashboard. At most 20 wait at once, each for a day. A revoked key is
+remembered and cannot ask again.
+
+**Every request is signed**, enrolment too, with four headers: `X-Agent-Id`, `X-Agent-Time` (unix seconds),
+`X-Agent-Nonce` (32 hex digits) and `X-Agent-Signature`, the Ed25519 signature of these lines joined by `\n`:
+
+```
+wyrmwatch-agent/2
+<method>
+<path>
+<time>
+<nonce>
+<SHA-256 of the body, hex>
+```
+
+The dashboard refuses it if the key is unknown or revoked, the clock is more than 90 seconds out, it was signed
+before the dashboard started, the number has been used before, or the body is too large or too slow.
+
+**Everything received is hostile until proven otherwise.** Bodies are parsed only after the signature holds
+(enrolment's, at most 4 KB, to find the key). A sensor or reading that is not the expected shape is left out and
+counted in the reply (`left_out`), so one odd label does not blind a whole machine.
+
+**Closed until opened.** The port does not exist until an admin switches it on. Switching, approving, revoking
+and every request to join are written to the audit log.
+
+**Nothing comes back to run.** A reply holds a state, counts and `want_catalogue`. No reply carries a command
+line, a path or a file.
+
+Releases are signed (SSH signatures, the same release key and trusted-signers file as the dashboard) and
+verified before an update replaces the running file: not built yet. Credentials for polled devices go only to
+the poller that needs them, never to an agent.
 
 ## Open
 
-- The exact signing scheme, and clock-skew handling when a backlog is sent.
+- The states above were drawn for collecting only what is configured. With modules that are on by default an
+  approved agent can start at once, so `discovered` and `configured` may not be needed.
 - Compression and maximum batch size.
+- Post-quantum key exchange. The agent's TLS library (`ring`) offers none, nor does the OpenSSL on an
+  older dashboard host. `aws-lc-rs` does, at the cost of a heavier build. Revisit.
 - How a poller names the devices it reads.
 - Versioning: how a newer agent and an older dashboard agree on what they both understand.

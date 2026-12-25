@@ -19,6 +19,18 @@ python tools/split-capture.py capture.txt fixtures/my-machine
 The script only reads. It leaves out serial numbers, UUIDs, WWNs, asset tags, MAC and IP addresses, and
 replaces the machine's name with `host`. Read through the result before sharing it anyway.
 
+For I2C and SMBus it lists what the kernel already knows. It never scans a bus (`i2cdetect -y`,
+`sensors-detect`): that writes to the bus, and on some boards it has upset or damaged a chip.
+
+A management controller (iLO, iDRAC, a BMC) is reached through the IPMI device, not through files, so it has
+a script of its own. It records the raw bytes of the sensor records and readings beside what `ipmitool` makes
+of them. `ipmitool` is needed to record only.
+
+```
+sudo sh tools/capture-ipmi.sh > ipmi.txt
+python tools/split-capture.py ipmi.txt fixtures/my-machine
+```
+
 ## Reading a fixture
 
 - Paths follow the real ones: `fixtures/<machine>/sys/class/hwmon/hwmon1/temp1_input` stands for
@@ -28,5 +40,4 @@ replaces the machine's name with `host`. Read through the result before sharing 
 - Characters Windows cannot store in a file name are percent-encoded, so `intel-rapl:0` is the folder
   `intel-rapl%3A0`. A reader decodes them.
 - A file the capturing user could not read is missing. The ProLiant fixture was captured as root, so it holds
-  the RAPL energy counters, SMART data and `ssacli` output. It has no iLO data, because the iLO is reached
-  through the IPMI device, which a plain file capture cannot record.
+  the RAPL energy counters, SMART data, `ssacli` output and what `ipmitool` reads from the iLO.

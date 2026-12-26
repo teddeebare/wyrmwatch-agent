@@ -111,3 +111,17 @@ fn only_local_filesystems_are_asked_how_full_they_are() {
     assert_eq!(listed(&found, "filesystem:", ":access"), 3);
     assert_eq!(text(&disks, "zfs:tank:state"), "DEGRADED");
 }
+
+#[test]
+fn a_sandboxed_service_reports_the_machines_mounts_not_its_own() {
+    let made = Made::new(
+        "sandbox",
+        &[
+            ("proc/1/mounts", "/dev/sda2 / ext4 rw,relatime 0 0"),
+            ("proc/mounts", "/dev/sda2 / ext4 ro,relatime 0 0"),
+        ],
+    );
+    let mut disks = Snapshot::new(Disks::new(Tree::recorded(&made.0), None));
+    disks.discover();
+    assert_eq!(text(&disks, "filesystem:/:access"), "read-write");
+}

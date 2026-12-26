@@ -79,7 +79,7 @@ sudo ./wyrmwatch-agent run
 Choose the machine's data source and the readings to save on the same page. Only those are saved, and the agent
 holds them in memory until the dashboard says they are.
 
-The key and settings are kept in `/var/lib/wyrmwatch-agent` (`--state DIR` to change it). Root is needed only for
+### As a service\n\nJoin first, as above, then install the service file from `deploy/`:\n\n```\nsudo install -m 755 wyrmwatch-agent /usr/local/bin/\nsudo install -m 644 deploy/wyrmwatch-agent-rs.service /etc/systemd/system/\nsudo systemctl enable --now wyrmwatch-agent-rs\njournalctl -u wyrmwatch-agent-rs -f\n```\n\nIt can run beside the dashboard's Python agent, which is `wyrmwatch-agent.service`.\n\nThe key and settings are kept in `/var/lib/wyrmwatch-agent` (`--state DIR` to change it). Root is needed only for
 the management controller and the power counters: with a `--state` folder of its own it runs as any user and reads
 the rest.
 

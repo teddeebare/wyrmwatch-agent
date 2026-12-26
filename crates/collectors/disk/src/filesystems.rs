@@ -45,7 +45,12 @@ fn unescape(text: &str) -> String {
 }
 
 pub(crate) fn scan(tree: &Tree, space: Option<Space>, out: &mut Scan) {
-    let Ok(table) = tree.read("proc/mounts") else {
+    // The machine's table first: a sandboxed service has its own, in which
+    // whatever it may not write shows as mounted read-only.
+    let table = tree
+        .read("proc/1/mounts")
+        .or_else(|_| tree.read("proc/mounts"));
+    let Ok(table) = table else {
         return;
     };
     // A later line for the same place is what is there now.

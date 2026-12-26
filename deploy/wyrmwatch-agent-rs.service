@@ -1,0 +1,36 @@
+# The Rust agent as a service. See the README, "As a service".
+#
+# Not named wyrmwatch-agent.service: that is the dashboard's Python agent, and
+# the two can run side by side on one machine.
+[Unit]
+Description=Wyrmwatch hardware agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/wyrmwatch-agent run
+Restart=on-failure
+RestartSec=10
+StateDirectory=wyrmwatch-agent
+StateDirectoryMode=0700
+UMask=0077
+
+# It runs as root to read the power counters and the management controller.
+# Everything it does not need for that is closed off.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

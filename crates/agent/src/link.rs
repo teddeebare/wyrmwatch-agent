@@ -181,12 +181,6 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
     let mut asked: Option<Instant> = None;
     loop {
         let started = Instant::now();
-        if scanned.elapsed() >= RESCAN {
-            let found = scan(&mut collectors);
-            listed = listed && found == catalogue;
-            catalogue = found;
-            scanned = Instant::now();
-        }
         let current = read(&mut collectors, &catalogue);
         held.add(&current, now_ms());
         // Refused: ask again now and then, and go on reading meanwhile.
@@ -201,56 +195,64 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
                 Err(error) => log.say(error.to_string()),
             }
         }
-        if shut_out {
-            sleep(PASS.saturating_sub(started.elapsed()));
-            continue;
-        }
-        let series = held.report(&current);
-        let sent = (|| {
-            if !listed {
-                let sensors: Vec<&Sensor> = catalogue.iter().map(|(_, sensor)| sensor).collect();
-                let answer = dashboard.catalogue(&sensors)?;
-                if answer.left_out > 0 {
-                    eprintln!(
-                        "wyrmwatch-agent: the dashboard left out {} sensors",
-                        answer.left_out
-                    );
+        if !shut_out {
+            let series = held.report(&current);
+            let sent = (|| {
+                if !listed {
+                    let sensors: Vec<&Sensor> =
+                        catalogue.iter().map(|(_, sensor)| sensor).collect();
+                    let answer = dashboard.catalogue(&sensors)?;
+                    if answer.left_out > 0 {
+                        eprintln!(
+                            "wyrmwatch-agent: the dashboard left out {} sensors",
+                            answer.left_out
+                        );
+                    }
+                    listed = true;
                 }
-                listed = true;
-            }
-            dashboard.samples(&series)
-        })();
-        match sent {
-            Ok(answer) => {
-                listed = !answer.want_catalogue;
-                if answer.saved {
-                    held.saved(&series);
-                }
-                if let Some(hold) = answer.hold {
-                    if held.follow(hold) {
-                        if let Err(error) = remember(state, held.hold()) {
-                            log.say(format!("cannot remember what to hold: {error}"));
+                dashboard.samples(&series)
+            })();
+            match sent {
+                Ok(answer) => {
+                    listed = !answer.want_catalogue;
+                    if answer.saved {
+                        held.saved(&series);
+                    }
+                    if let Some(hold) = answer.hold {
+                        if held.follow(hold) {
+                            if let Err(error) = remember(state, held.hold()) {
+                                log.say(format!("cannot remember what to hold: {error}"));
+                            }
                         }
                     }
+                    if !reporting {
+                        let (read, known) = (current.len(), catalogue.len());
+                        eprintln!("wyrmwatch-agent: reporting {read} of {known} sensors");
+                        reporting = true;
+                        log = Log::default();
+                    }
+                    if once {
+                        return Ok(());
+                    }
                 }
-                if !reporting {
-                    let (read, known) = (current.len(), catalogue.len());
-                    eprintln!("wyrmwatch-agent: reporting {read} of {known} sensors");
-                    reporting = true;
-                    log = Log::default();
-                }
-                if once {
-                    return Ok(());
+                Err(error) => {
+                    if once {
+                        return Err(io::Error::other(error.to_string()));
+                    }
+                    shut_out = matches!(error, Error::Refused(401 | 403, _));
+                    log.say(error.to_string());
+                    reporting = false;
                 }
             }
-            Err(error) => {
-                if once {
-                    return Err(io::Error::other(error.to_string()));
-                }
-                shut_out = matches!(error, Error::Refused(401 | 403, _));
-                log.say(error.to_string());
-                reporting = false;
-            }
+        }
+        // Looking for sensors takes seconds where there is a management
+        // controller, so it is done after the report: before the reading it
+        // would make that late.
+        if scanned.elapsed() >= RESCAN {
+            let found = scan(&mut collectors);
+            listed = listed && found == catalogue;
+            catalogue = found;
+            scanned = Instant::now();
         }
         sleep(PASS.saturating_sub(started.elapsed()));
     }

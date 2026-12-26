@@ -63,9 +63,7 @@ cargo run -p wyrmwatch-agent -- read --recorded fixtures/hpe-proliant-dl380-gen9
 
 ## Joining a dashboard
 
-The dashboard has no Settings page for this yet. Switch receiving on, read the certificate fingerprint and
-approve the agent through its API
-([section 2a](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/API_REFERENCE.md)). On the
+In the dashboard, switch receiving on under **Settings → New agent**. It shows the command to run on the
 machine:
 
 ```
@@ -77,6 +75,9 @@ Approve it in the dashboard once the short fingerprint there matches the one pri
 ```
 sudo ./wyrmwatch-agent run
 ```
+
+Choose the machine's data source and the readings to save on the same page. Only those are saved, and the agent
+holds them in memory until the dashboard says they are.
 
 The key and settings are kept in `/var/lib/wyrmwatch-agent` (`--state DIR` to change it). Root is needed only for
 the management controller and the power counters: with a `--state` folder of its own it runs as any user and reads

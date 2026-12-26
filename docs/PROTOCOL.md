@@ -1,8 +1,8 @@
 # Agent protocol, version 2 (draft)
 
 Status: a draft to be argued with. It will change. Built so far: joining, approval, the catalogue and samples,
-with readings shown live and none saved. Heartbeats, configuration, tracking, a backlog and pausing are not
-built. The reasons for each choice are in the [plan](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/AGENT_PLAN.md).
+saving of the chosen sensors, and holding their readings until saved. Heartbeats, configuration, sending other
+readings only on demand, and pausing are not built. The reasons for each choice are in the [plan](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/AGENT_PLAN.md).
 
 The older ("classic") Python agent keeps using `POST /api/report`. That endpoint is left exactly as it is. This
 protocol is new and lives beside it under `/api/agent/v2/`. The dashboard turns a classic report into sensors,
@@ -117,9 +117,23 @@ reading every 10 seconds). **Only tracked sensors are stored.** For the rest the
 value in memory, to show live, and never saves it. An admin chooses what is tracked, up to a limit per machine
 set in Settings.
 
-If the dashboard is unreachable the agent holds readings of the tracked sensors in memory, within a fixed size,
-and sends them afterwards with their original times. It writes no readings to disk. The dashboard ignores a
-point it already has.
+The reply tells the agent what to hold:
+
+```json
+{ "ok": true, "left_out": 0, "want_catalogue": false, "saved": true,
+  "hold": { "sensors": ["hwmon:coretemp:coretemp.0:temp1_input"], "seconds": 86400 } }
+```
+
+`hold` names the sensors whose readings the dashboard saves. The agent keeps their readings in memory until a
+reply says `saved`, meaning they are on the dashboard's disk; `saved` is false when they could not be written.
+If the dashboard is unreachable they wait, for at most `seconds`, and are sent afterwards with their original
+times: the oldest first, up to 100 points of a sensor in each report, with the current reading last. The other
+sensors are sent as they are read and never kept. The dashboard ignores a point it already has, and does not
+show a late one as the current reading.
+
+The agent takes no more than 50 sensors, 72 hours and 200,000 points in all, whatever it is told. It writes no
+readings to disk; it does remember the list of what to hold, so that it can start holding after a restart while
+the dashboard is away. A restart of the agent loses what was still waiting.
 
 ## Modules, inventory and events (not built)
 

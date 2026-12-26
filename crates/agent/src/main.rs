@@ -1,6 +1,7 @@
 //! The agent: shows what it finds on a machine, and reports it to a dashboard
 //! (see `docs/PROTOCOL.md`).
 
+mod hold;
 mod link;
 
 use std::io::{self, Write};

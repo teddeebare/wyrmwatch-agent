@@ -19,7 +19,7 @@ use std::fmt;
 use std::io;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
-use wyrmwatch_core::{Sensor, Series};
+use wyrmwatch_core::{Sensor, SensorId, Series};
 
 #[derive(Debug)]
 pub enum Error {
@@ -38,6 +38,15 @@ impl fmt::Display for Error {
     }
 }
 
+/// The sensors whose readings the dashboard saves, so the agent holds them
+/// until it says they are saved, and for how long at most.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Hold {
+    pub sensors: Vec<SensorId>,
+    pub seconds: u64,
+}
+
 /// What the dashboard says back. Data only: nothing here is run or opened.
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
@@ -49,6 +58,10 @@ pub struct Answer {
     /// It does not hold this machine's list of sensors, for example after a
     /// restart.
     pub want_catalogue: bool,
+    /// What this report carried for saving has been saved.
+    pub saved: bool,
+    /// What to hold from now on; absent leaves that as it is.
+    pub hold: Option<Hold>,
     detail: String,
 }
 

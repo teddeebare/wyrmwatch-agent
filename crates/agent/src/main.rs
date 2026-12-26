@@ -3,6 +3,7 @@
 
 mod hold;
 mod link;
+mod modules;
 
 use std::io::{self, Write};
 use std::path::Path;
@@ -13,7 +14,7 @@ use wyrmwatch_hwmon::Hwmon;
 use wyrmwatch_ipmi::{Ipmi, Recorded};
 use wyrmwatch_net::Network;
 use wyrmwatch_powercap::Powercap;
-use wyrmwatch_system::System;
+use wyrmwatch_system::{Part, System};
 
 const USAGE: &str = "usage: wyrmwatch-agent <command> [options]
 
@@ -28,8 +29,8 @@ const USAGE: &str = "usage: wyrmwatch-agent <command> [options]
   --name NAME     what the dashboard calls this machine (join)
   --once          report once and stop (run)";
 
-/// Every source there is on this machine, or in the recording.
-fn collectors(recording: Option<&str>) -> Vec<Box<dyn Collector>> {
+/// The modules: every source there is on this machine, or in the recording.
+fn collectors(recording: Option<&str>) -> Vec<(&'static str, Box<dyn Collector>)> {
     let tree = recording.map_or_else(Tree::live, Tree::recorded);
     let controller = match recording {
         Some(_) => Recorded::new(&tree).map(|bmc| Ipmi::new(Box::new(bmc))),
@@ -40,15 +41,24 @@ fn collectors(recording: Option<&str>) -> Vec<Box<dyn Collector>> {
         Some(_) => None,
         None => wyrmwatch_disk::live_space(),
     };
-    let mut all: Vec<Box<dyn Collector>> = vec![
-        Box::new(Hwmon::new(tree.clone())),
-        Box::new(Powercap::new(tree.clone())),
-        Box::new(Snapshot::new(System::new(tree.clone()))),
-        Box::new(Snapshot::new(Disks::new(tree.clone(), space))),
-        Box::new(Snapshot::new(Network::new(tree))),
+    let part = |part| Box::new(Snapshot::new(System::part(tree.clone(), part)));
+    let mut all: Vec<(&'static str, Box<dyn Collector>)> = vec![
+        ("sensors", Box::new(Hwmon::new(tree.clone()))),
+        ("power", Box::new(Powercap::new(tree.clone()))),
+        ("processor", part(Part::Processor)),
+        ("memory", part(Part::Memory)),
+        ("expansion", part(Part::Expansion)),
+        (
+            "storage",
+            Box::new(Snapshot::new(Disks::new(tree.clone(), space))),
+        ),
+        (
+            "network",
+            Box::new(Snapshot::new(Network::new(tree.clone()))),
+        ),
     ];
     if let Some(controller) = controller {
-        all.push(Box::new(controller));
+        all.push(("controller", Box::new(controller)));
     }
     all
 }
@@ -83,7 +93,7 @@ fn discovered(collector: &mut dyn Collector) -> Vec<Sensor> {
 fn discover(recording: Option<&str>, out: &mut impl Write) -> io::Result<()> {
     let catalogue: Vec<Sensor> = collectors(recording)
         .iter_mut()
-        .flat_map(|collector| discovered(collector.as_mut()))
+        .flat_map(|(_, collector)| discovered(collector.as_mut()))
         .collect();
     none_found(catalogue.len());
     serde_json::to_writer_pretty(&mut *out, &catalogue)?;
@@ -99,7 +109,7 @@ fn none_found(found: usize) {
 
 fn read(recording: Option<&str>, out: &mut impl Write) -> io::Result<()> {
     let mut found = 0;
-    for mut collector in collectors(recording) {
+    for (_, mut collector) in collectors(recording) {
         for sensor in discovered(collector.as_mut()) {
             found += 1;
             let value = match collector.read(&sensor.id) {

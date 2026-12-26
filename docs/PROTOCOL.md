@@ -94,6 +94,8 @@ Every sensor and device found. Sent after the first discovery, when it changes (
 
 ### Configuration: `GET /api/agent/v2/config`
 
+Not built: the choices arrive in the reply to each report, below.
+
 Which sensors the dashboard is tracking, and how often. Nothing else: the dashboard cannot send a command line,
 only a choice from what the agent reported it can read.
 
@@ -112,17 +114,26 @@ or text sensor.
 { "series": [ { "id": "hwmon:coretemp:coretemp.0:temp1_input", "points": [[1700000000000, 51.0]] } ] }
 ```
 
-Tracked sensors are sent all the time, and the rest only while someone is looking (today the agent sends every
-reading every 10 seconds). **Only tracked sensors are stored.** For the rest the dashboard holds the latest
-value in memory, to show live, and never saves it. An admin chooses what is tracked, up to a limit per machine
-set in Settings.
+**Only tracked sensors are stored.** For the rest the dashboard holds the latest value in memory, to show live,
+and never saves it. An admin chooses what is tracked, up to a limit per machine set in Settings.
+
+Everything is sent only while someone is looking. The reply says `"watching": true` while a page is asking for
+this machine's readings (and for 15 seconds after it last did), and the agent then reads and sends every module
+that is on, every 10 seconds, starting at once. Otherwise it sends only the tracked sensors, each at its module's
+interval, with `"partial": true`, so the dashboard keeps the last value of the others. An empty report still goes
+every 10 seconds, to hear the reply. An agent told nothing about `watching` sends everything.
 
 The reply tells the agent what to hold:
 
 ```json
 { "ok": true, "left_out": 0, "want_catalogue": false, "saved": true,
-  "hold": { "sensors": ["hwmon:coretemp:coretemp.0:temp1_input"], "seconds": 86400 } }
+  "hold": { "sensors": ["hwmon:coretemp:coretemp.0:temp1_input"], "seconds": 86400 },
+  "watching": false, "modules": { "processor": 0, "controller": 60 } }
 ```
+
+`modules` is the admin's choice where it is not the usual: the seconds between a module's readings while nobody is
+looking, or 0 for off. A module it does not name is on, every 10 seconds. The agent takes 10 to 3600, remembers
+the choice across restarts, and neither searches nor reads a module that is off.
 
 `hold` names the sensors whose readings the dashboard saves. The agent keeps their readings in memory until a
 reply says `saved`, meaning they are on the dashboard's disk; `saved` is false when they could not be written.
@@ -135,24 +146,25 @@ The agent takes no more than 50 sensors, 72 hours and 200,000 points in all, wha
 readings to disk; it does remember the list of what to hold, so that it can start holding after a restart while
 the dashboard is away. A restart of the agent loses what was still waiting.
 
-## Modules, inventory and events (not built)
-
-The agent is made of modules; the reasons and the list are in section 4a of the plan. These messages are signed
-and checked like the others.
-
 ### Modules: `PUT /api/agent/v2/modules`
 
-What the agent has, sent when it starts and when that changes.
+The agent is made of modules; the reasons and the list are in section 4a of the plan. It sends what it has after
+the catalogue, and again after it has looked for new sensors.
 
 ```json
-{ "modules": [ { "name": "drive_health", "can_run": true, "why_not": "", "private": false, "allowed": true,
-                 "rhythm": "periodic", "interval_s": 3600, "cost_ms": 120 } ] }
+{ "modules": [ { "name": "storage", "sources": ["disk", "filesystem", "raid"], "sensors": 137,
+                 "cost_ms": 5.3, "why_not": "" } ] }
 ```
 
-`rhythm` is `constant`, `periodic`, `change`, `event` or `watched`. The configuration names the modules wanted:
-`"modules": ["sensors", "storage"]`. A private module stays off unless `allowed` on the machine, whatever the
-configuration says. The heartbeat reply carries `"watching": true` while someone has the machine's page open, and
-the agent then sends everything.
+The modules are `sensors`, `controller` (where there is one), `power`, `processor`, `memory`, `storage`,
+`network` and `expansion`. `sources` is the first part of the `source` of each of its sensors, which is how a
+sensor is matched to its module. `cost_ms` is what the last full reading of it took, and `why_not` says why it
+could not look. A module that is private, when there is one, will stay off unless allowed on the machine, whatever
+the dashboard says.
+
+## Inventory and events (not built)
+
+Each arrives with the first module that has some. These messages are signed and checked like the others.
 
 ### Inventory: `PUT /api/agent/v2/inventory`
 

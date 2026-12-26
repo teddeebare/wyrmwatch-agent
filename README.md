@@ -4,17 +4,18 @@ Install it on a server or a remote machine to monitor it, and choose how much yo
 sensor. It is a small agent for the [Wyrmwatch](https://github.com/teddeebare/monitoringDashboard) homelab
 dashboard, and it reads **the machine it is installed on**.
 
-> **Status: pre-alpha, and the choosing is not built yet.** Today it sends everything it can read. On Linux that
-> is the `hwmon` sensors (temperatures, fans, voltages, currents, power), RAPL energy counters, what a management
-> controller (iLO, iDRAC, BMC) reports over IPMI, and how the machine is doing: processors, memory, drives,
-> filesystems, network and error counts. It can join a dashboard over HTTPS and report every ten seconds; the
-> dashboard shows the readings live and saves none yet. There is no installer, service file or Settings page.
-> The plan, with the reasons behind it, is
+> **Status: pre-alpha.** On Linux it reads the `hwmon` sensors (temperatures, fans, voltages, currents, power),
+> RAPL energy counters, what a management controller (iLO, iDRAC, BMC) reports over IPMI, and how the machine is
+> doing: processors, memory, drives, filesystems, network and error counts. It joins a dashboard over HTTPS, and
+> under **Settings → New agent** you switch its modules on or off and choose which readings are saved. The rest of
+> the dashboard does not use them yet, and there is no installer. The plan, with the reasons behind it, is
 > [docs/AGENT_PLAN.md](https://github.com/teddeebare/monitoringDashboard/blob/dev/docs/AGENT_PLAN.md) in the
 > dashboard repository.
 
 Measured on a 48-thread rack server, run as a normal user (so without the management controller or the power
 counters): 1,182 sensors, 2.4 MB of memory, about 0.5% of one core, and an 82 KB report every ten seconds.
+That report is only sent while someone is looking at the machine in the dashboard. Otherwise a report carries just
+the saved readings.
 
 ## What it is for
 
@@ -22,10 +23,9 @@ Homelabs are not uniform: a rack server with a management controller, a NAS, a f
 and a VPS all have different things worth watching. Instead of a fixed set of figures, the agent:
 
 1. **Discovers** every sensor, device and counter the machine has.
-2. **Sends** all of it. You will choose in the dashboard what is used, ignored or alarmed on, and which parts of
-   the agent run on each machine (section 4a of the plan).
-3. **Keeps up** when the dashboard is away (not built yet): it will hold readings of what is tracked and send
-   them afterwards.
+2. **Sends** what is wanted. Its parts are modules, each switched on or off per machine and read at its own
+   rhythm. Everything is sent while you are looking; otherwise only the readings you save.
+3. **Keeps up** when the dashboard is away: it holds the saved readings and sends them afterwards.
 
 It reads one machine and nothing else, makes only outbound connections, and never runs a command the dashboard
 sends it. Devices that cannot run an agent (a NAS over SNMP, a UPS card) are read by a separate program,

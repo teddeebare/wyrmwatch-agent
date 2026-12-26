@@ -3,16 +3,19 @@
 //! Readings of the sensors the dashboard saves are held until it says it has
 //! them (see `hold.rs`); the rest are sent as they are read.
 
+use serde::de::DeserializeOwned;
+use serde::Serialize;
 use std::io;
 use std::path::Path;
 use std::thread::sleep;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use wyrmwatch_core::{Collector, Sample, Sensor, Series};
+use wyrmwatch_core::Collector;
 use wyrmwatch_link::{
-    parse_fingerprint, private_directory, private_file, Dashboard, Error, Hold, Identity,
+    parse_fingerprint, private_directory, private_file, Dashboard, Error, Identity,
 };
 
 use crate::hold::Held;
+use crate::modules::{Choices, Modules};
 
 const PASS: Duration = Duration::from_secs(10);
 /// How often to look again for sensors that came or went.
@@ -104,45 +107,16 @@ fn wait_for_approval(dashboard: &Dashboard, name: &str, once: bool, log: &mut Lo
     }
 }
 
-/// Every sensor, with the collector that reads it.
-fn scan(collectors: &mut [Box<dyn Collector>]) -> Vec<(usize, Sensor)> {
-    let mut found = Vec::new();
-    for (index, collector) in collectors.iter_mut().enumerate() {
-        let sensors = crate::discovered(collector.as_mut());
-        found.extend(sensors.into_iter().map(|sensor| (index, sensor)));
-    }
-    found
-}
-
-/// One reading of each sensor that has one.
-fn read(collectors: &mut [Box<dyn Collector>], catalogue: &[(usize, Sensor)]) -> Vec<Series> {
-    collectors.iter_mut().for_each(|c| c.refresh());
-    catalogue
-        .iter()
-        .filter_map(|(index, sensor)| {
-            let value = collectors[*index].read(&sensor.id).ok()?;
-            if matches!(value, Sample::Number(number) if !number.is_finite()) {
-                return None;
-            }
-            let taken = SystemTime::now().duration_since(UNIX_EPOCH).ok()?;
-            Some(Series {
-                id: sensor.id.clone(),
-                points: vec![(taken.as_millis() as u64, value)],
-            })
-        })
-        .collect()
-}
-
-/// The list of what to hold, as last heard. Kept so that a machine restarted
-/// while the dashboard is away still knows what to hold.
-fn remembered(state: &Path) -> Hold {
-    let text = std::fs::read(state.join("hold")).unwrap_or_default();
+/// What the dashboard last said to hold, or which modules it chose. Kept so
+/// that a machine restarted while it is away still does as it was told.
+fn remembered<T: DeserializeOwned + Default>(state: &Path, what: &str) -> T {
+    let text = std::fs::read(state.join(what)).unwrap_or_default();
     serde_json::from_slice(&text).unwrap_or_default()
 }
 
-fn remember(state: &Path, hold: &Hold) -> io::Result<()> {
-    let text = serde_json::to_vec(hold).map_err(io::Error::other)?;
-    private_file(&state.join("hold"), &text)
+fn remember(state: &Path, what: &str, value: &impl Serialize) -> io::Result<()> {
+    let text = serde_json::to_vec(value).map_err(io::Error::other)?;
+    private_file(&state.join(what), &text)
 }
 
 fn now_ms() -> u64 {
@@ -150,7 +124,11 @@ fn now_ms() -> u64 {
     since.map_or(0, |time| time.as_millis() as u64)
 }
 
-pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) -> io::Result<()> {
+pub fn run(
+    state: &Path,
+    sources: Vec<(&'static str, Box<dyn Collector>)>,
+    once: bool,
+) -> io::Result<()> {
     let settings = std::fs::read_to_string(state.join("dashboard")).map_err(|error| {
         io::Error::new(error.kind(), format!("not joined to a dashboard: {error}"))
     })?;
@@ -164,7 +142,9 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
     };
     let dashboard = open(state, address, fingerprint)?;
     let mut log = Log::default();
-    let mut held = Held::new(remembered(state));
+    let mut held = Held::new(remembered(state, "hold"));
+    let mut modules = Modules::new(sources, PASS);
+    modules.follow(&remembered::<Choices>(state, "modules"));
     // A machine told what to hold has been approved before: it reads at once,
     // so nothing is missed while the dashboard is away.
     if (once || held.hold().sensors.is_empty())
@@ -173,16 +153,21 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
         return Err(io::Error::other("not approved"));
     }
 
-    let mut catalogue = scan(&mut collectors);
+    modules.search();
     let mut scanned = Instant::now();
+    // Until the dashboard says otherwise, it is sent everything.
+    let mut watching = true;
     let mut listed = false;
+    let mut told = false;
     let mut reporting = false;
     let mut shut_out = false;
     let mut asked: Option<Instant> = None;
     loop {
         let started = Instant::now();
-        let current = read(&mut collectors, &catalogue);
+        let saved = (!watching).then(|| held.hold().sensors.as_slice());
+        let current = modules.read(saved);
         held.add(&current, now_ms());
+        let was_watching = watching;
         // Refused: ask again now and then, and go on reading meanwhile.
         if shut_out && !asked.is_some_and(|at| at.elapsed() < ASK_AGAIN) {
             asked = Some(Instant::now());
@@ -199,9 +184,7 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
             let series = held.report(&current);
             let sent = (|| {
                 if !listed {
-                    let sensors: Vec<&Sensor> =
-                        catalogue.iter().map(|(_, sensor)| sensor).collect();
-                    let answer = dashboard.catalogue(&sensors)?;
+                    let answer = dashboard.catalogue(&modules.catalogue())?;
                     if answer.left_out > 0 {
                         eprintln!(
                             "wyrmwatch-agent: the dashboard left out {} sensors",
@@ -209,8 +192,17 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
                         );
                     }
                     listed = true;
+                    told = false;
                 }
-                dashboard.samples(&series)
+                if !told {
+                    match dashboard.modules(&modules.told()) {
+                        // The list is not worth losing a report over: a dashboard
+                        // from before modules has no address for it.
+                        Ok(_) | Err(Error::Refused(400 | 404 | 413, _)) => told = true,
+                        Err(error) => return Err(error),
+                    }
+                }
+                dashboard.samples(&series, !watching)
             })();
             match sent {
                 Ok(answer) => {
@@ -220,13 +212,24 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
                     }
                     if let Some(hold) = answer.hold {
                         if held.follow(hold) {
-                            if let Err(error) = remember(state, held.hold()) {
+                            if let Err(error) = remember(state, "hold", held.hold()) {
                                 log.say(format!("cannot remember what to hold: {error}"));
                             }
                         }
                     }
+                    watching = answer.watching.unwrap_or(true);
+                    if let Some(choices) = answer.modules {
+                        if modules.follow(&choices) {
+                            // Look straight away: what is listed has changed.
+                            modules.search();
+                            listed = false;
+                            if let Err(error) = remember(state, "modules", &choices) {
+                                log.say(format!("cannot remember the modules: {error}"));
+                            }
+                        }
+                    }
                     if !reporting {
-                        let (read, known) = (current.len(), catalogue.len());
+                        let (read, known) = (current.len(), modules.catalogue().len());
                         eprintln!("wyrmwatch-agent: reporting {read} of {known} sensors");
                         reporting = true;
                         log = Log::default();
@@ -240,6 +243,8 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
                         return Err(io::Error::other(error.to_string()));
                     }
                     shut_out = matches!(error, Error::Refused(401 | 403, _));
+                    // One that no longer understands a part report gets whole ones.
+                    watching = watching || matches!(error, Error::Refused(400, _));
                     log.say(error.to_string());
                     reporting = false;
                 }
@@ -249,12 +254,14 @@ pub fn run(state: &Path, mut collectors: Vec<Box<dyn Collector>>, once: bool) ->
         // controller, so it is done after the report: before the reading it
         // would make that late.
         if scanned.elapsed() >= RESCAN {
-            let found = scan(&mut collectors);
-            listed = listed && found == catalogue;
-            catalogue = found;
+            listed = !modules.search() && listed;
+            told = false;
             scanned = Instant::now();
         }
-        sleep(PASS.saturating_sub(started.elapsed()));
+        // Someone has just started looking: they are not made to wait a pass.
+        if !watching || was_watching {
+            sleep(PASS.saturating_sub(started.elapsed()));
+        }
     }
 }
 

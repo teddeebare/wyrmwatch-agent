@@ -8,24 +8,50 @@ mod processor;
 
 use wyrmwatch_core::{Measure, Scan, Scanner, Tree};
 
+/// One area of the machine, so that each can be switched on its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    /// Processor time and clocks, load and pressure.
+    Processor,
+    Memory,
+    /// Errors on the PCI Express bus.
+    Expansion,
+}
+
 pub struct System {
     tree: Tree,
+    /// Every part when none is named.
+    only: Option<Part>,
 }
 
 impl System {
     pub fn new(tree: Tree) -> System {
-        System { tree }
+        System { tree, only: None }
+    }
+
+    pub fn part(tree: Tree, only: Part) -> System {
+        System {
+            tree,
+            only: Some(only),
+        }
     }
 }
 
 impl Scanner for System {
     fn scan(&self) -> Scan {
+        let wanted = |part| self.only.map_or(true, |only| only == part);
         let mut out = Scan::default();
-        processor::scan(&self.tree, &mut out);
-        memory::scan(&self.tree, &mut out);
-        overview(&self.tree, &mut out);
-        pressure(&self.tree, &mut out);
-        pci(&self.tree, &mut out);
+        if wanted(Part::Processor) {
+            processor::scan(&self.tree, &mut out);
+            overview(&self.tree, &mut out);
+            pressure(&self.tree, &mut out);
+        }
+        if wanted(Part::Memory) {
+            memory::scan(&self.tree, &mut out);
+        }
+        if wanted(Part::Expansion) {
+            pci(&self.tree, &mut out);
+        }
         out
     }
 }

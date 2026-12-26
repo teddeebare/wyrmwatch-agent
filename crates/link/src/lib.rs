@@ -15,6 +15,7 @@ use ring::digest::{digest, SHA256};
 use ring::rand::{SecureRandom, SystemRandom};
 use rustls::ClientConfig;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fmt;
 use std::io;
 use std::sync::Arc;
@@ -62,6 +63,12 @@ pub struct Answer {
     pub saved: bool,
     /// What to hold from now on; absent leaves that as it is.
     pub hold: Option<Hold>,
+    /// Whether someone is looking at this machine. A dashboard that does not
+    /// say is sent everything.
+    pub watching: Option<bool>,
+    /// Seconds between readings by module, 0 for off; absent leaves that as it
+    /// is.
+    pub modules: Option<BTreeMap<String, u32>>,
     detail: String,
 }
 
@@ -114,12 +121,29 @@ impl Dashboard {
         self.send("PUT", "/api/agent/v2/catalogue", &Catalogue { sensors })
     }
 
-    pub fn samples(&self, series: &[Series]) -> Result<Answer, Error> {
+    /// What this machine's modules are. A dashboard from before modules has
+    /// no such address, and says so.
+    pub fn modules(&self, modules: &[impl Serialize]) -> Result<Answer, Error> {
+        #[derive(Serialize)]
+        struct Modules<'a, M> {
+            modules: &'a [M],
+        }
+        self.send("PUT", "/api/agent/v2/modules", &Modules { modules })
+    }
+
+    /// `partial` says that not every reading is here, because nobody is looking.
+    pub fn samples(&self, series: &[Series], partial: bool) -> Result<Answer, Error> {
         #[derive(Serialize)]
         struct Samples<'a> {
             series: &'a [Series],
+            #[serde(skip_serializing_if = "std::ops::Not::not")]
+            partial: bool,
         }
-        self.send("POST", "/api/agent/v2/samples", &Samples { series })
+        self.send(
+            "POST",
+            "/api/agent/v2/samples",
+            &Samples { series, partial },
+        )
     }
 
     fn send(&self, method: &str, path: &str, data: &impl Serialize) -> Result<Answer, Error> {
